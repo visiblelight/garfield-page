@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garfield的宇宙小窝 🚀</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:     #07071f;
+  --coral:  #ff6b6b;
+  --yellow: #ffd93d;
+  --teal:   #4ecdc4;
+  --blue:   #4d96ff;
+  --purple: #b388ff;
+  --orange: #ff9a3c;
+  --green:  #69f0ae;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: white;
+  font-family: 'Noto Sans SC', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CURSOR ─────────────────────────────── */
+#cursor {
+  position: fixed;
+  width: 30px; height: 30px;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: transform .1s;
+}
+body:not(:hover) #cursor { opacity: 0; }
+
+/* ─── STAR CANVAS ─────────────────────────── */
+#stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ─── GRAIN OVERLAY ───────────────────────── */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: .025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+}
+
+/* ─── PAGE WRAPPER ────────────────────────── */
+.page { position: relative; z-index: 1; }
+
+/* ─── ANIMATIONS ──────────────────────────── */
+@keyframes float {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  33%      { transform: translateY(-18px) rotate(3deg); }
+  66%      { transform: translateY(-8px) rotate(-2deg); }
+}
+@keyframes floatB {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-22px); }
+}
+@keyframes pulse {
+  0%,100% { opacity:.7; transform:scale(1); }
+  50%      { opacity:1;  transform:scale(1.06); }
+}
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(9px); }
+}
+@keyframes orbitRing {
+  from { transform: rotateZ(-15deg) rotateX(72deg); }
+  to   { transform: rotateZ(345deg) rotateX(72deg); }
+}
+
+/* ─── HERO ────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 2rem;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 28% 50%, rgba(77,150,255,.09) 0%, transparent 55%),
+    radial-gradient(ellipse at 72% 28%, rgba(179,136,255,.11) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 85%, rgba(255,107,107,.07) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* ── Hero Planets ── */
+.hp {
+  position: absolute;
+  border-radius: 50%;
+  animation: floatB var(--d,6s) ease-in-out infinite var(--dly,0s);
+}
+
+/* Saturn – top right */
+.hp-saturn {
+  width: 115px; height: 115px;
+  top: 11%; right: 8%;
+  background: radial-gradient(circle at 35% 35%, #ffe082, #fb8c00, #e65100);
+  box-shadow: 0 0 35px rgba(251,140,0,.45), inset -18px -18px 30px rgba(0,0,0,.35);
+  --d:7s;
+}
+.hp-saturn::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: -38%;
+  width: 176%; height: 36%;
+  border: 9px solid rgba(255,210,100,.48);
+  border-radius: 50%;
+  transform: translateY(-50%) rotateZ(-18deg);
+}
+
+/* Earth – bottom left */
+.hp-earth {
+  width: 92px; height: 92px;
+  bottom: 19%; left: 6%;
+  background: radial-gradient(circle at 35% 35%, #80deea, #0077b6, #023e8a);
+  box-shadow: 0 0 28px rgba(0,119,182,.5), inset -14px -14px 26px rgba(0,0,0,.4);
+  --d:5s; --dly:1s;
+}
+
+/* Purple – top left */
+.hp-purple {
+  width: 58px; height: 58px;
+  top: 22%; left: 10%;
+  background: radial-gradient(circle at 38% 38%, #e1bee7, #ab47bc, #6a0080);
+  box-shadow: 0 0 22px rgba(171,71,188,.45);
+  --d:8s; --dly:.5s;
+}
+
+/* Mars – right mid */
+.hp-mars {
+  width: 42px; height: 42px;
+  top: 58%; right: 11%;
+  background: radial-gradient(circle at 38% 38%, #ff8a65, #e64a19, #bf360c);
+  box-shadow: 0 0 16px rgba(230,74,25,.45);
+  --d:4.5s; --dly:1.8s;
+}
+
+/* ── Astronaut ── */
+.astro-wrap {
+  width: 155px; height: 155px;
+  margin-bottom: 1.6rem;
+  animation: float 4.2s ease-in-out infinite;
+  filter: drop-shadow(0 12px 32px rgba(77,150,255,.4));
+}
+
+/* ── Hero Text ── */
+.hero-name {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(5.5rem, 16vw, 9.5rem);
+  line-height: .9;
+  background: linear-gradient(135deg, #ffd93d 0%, #ff6b6b 45%, #b388ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(255,107,107,.3));
+  margin-bottom: .7rem;
+}
+.hero-sub {
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  font-weight: 700;
+  color: var(--purple);
+  letter-spacing: .14em;
+  margin-bottom: 1rem;
+}
+.hero-tag {
+  font-size: clamp(.85rem, 2vw, 1rem);
+  color: rgba(255,255,255,.52);
+  line-height: 2.1;
+}
+.hero-scroll {
+  position: absolute;
+  bottom: 2.4rem;
+  display: flex; flex-direction: column; align-items: center; gap: .35rem;
+  color: rgba(255,255,255,.35);
+  font-size: .78rem;
+  animation: bounce 2.2s ease-in-out infinite;
+}
+
+/* ─── SECTIONS SHARED ─────────────────────── */
+.section {
+  padding: 6rem 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.sec-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+/* ─── INTERESTS ───────────────────────────── */
+.i-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
+  gap: 1.5rem;
+}
+.i-card {
+  background: rgba(255,255,255,.042);
+  border: 2px solid rgba(255,255,255,.1);
+  border-radius: 28px;
+  padding: 2rem 1.4rem;
+  text-align: center;
+  transition: transform .3s, box-shadow .3s, background .3s;
+  cursor: default;
+}
+.i-card:nth-child(1) { transform: rotate(-2deg);   }
+.i-card:nth-child(2) { transform: rotate(1.5deg);  }
+.i-card:nth-child(3) { transform: rotate(-1deg);   }
+.i-card:nth-child(4) { transform: rotate(2deg);    }
+.i-card:nth-child(5) { transform: rotate(-1.5deg); }
+.i-card:nth-child(6) { transform: rotate(1deg);    }
+.i-card:hover {
+  transform: translateY(-10px) rotate(0deg) !important;
+  background: rgba(255,255,255,.08);
+  box-shadow: 0 22px 50px rgba(0,0,0,.5);
+}
+.i-icon { font-size: 2.8rem; display: block; margin-bottom: .75rem; }
+.i-name { font-size: 1rem; font-weight: 700; margin-bottom: .35rem; }
+.i-desc { font-size: .78rem; color: rgba(255,255,255,.44); line-height: 1.65; }
+
+/* ─── TRAVEL ──────────────────────────────── */
+.travel-box {
+  background: linear-gradient(135deg, rgba(77,150,255,.06), rgba(179,136,255,.06));
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 42px;
+  padding: 4rem 3rem 3.5rem;
+}
+.countries {
+  display: flex; flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 3rem;
+}
+.c-tag {
+  display: inline-flex; align-items: center; gap: .65rem;
+  background: rgba(255,255,255,.06);
+  border: 1.5px solid rgba(255,255,255,.12);
+  border-radius: 50px;
+  padding: .7rem 1.5rem;
+  font-size: .94rem; font-weight: 700;
+  transition: all .3s;
+  animation: floatB var(--d,5s) ease-in-out infinite var(--dly,0s);
+}
+.c-tag:hover {
+  background: rgba(255,255,255,.14);
+  transform: scale(1.08) translateY(-4px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.3);
+}
+.c-flag { font-size: 1.55rem; }
+.t-stats {
+  display: flex; justify-content: center; align-items: center;
+  gap: 4rem; flex-wrap: wrap;
+}
+.t-stat { text-align: center; }
+.t-stat .num {
+  font-family: 'Fredoka One', cursive;
+  font-size: 3.8rem; line-height: 1;
+  display: block; margin-bottom: .25rem;
+}
+.t-stat .lbl { font-size: .83rem; color: rgba(255,255,255,.48); }
+
+/* ─── FOODS ───────────────────────────────── */
+.f-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  gap: 2rem;
+}
+.f-card {
+  border-radius: 34px;
+  padding: 3rem 2rem 2.5rem;
+  text-align: center;
+  border: 2px solid rgba(255,255,255,.07);
+  position: relative; overflow: hidden;
+  transition: transform .3s, box-shadow .3s;
+}
+.f-card:hover {
+  transform: translateY(-9px);
+  box-shadow: 0 28px 55px rgba(0,0,0,.42);
+}
+.f-card-1 { background: linear-gradient(135deg,rgba(255,107,107,.14),rgba(255,107,107,.04)); }
+.f-card-2 { background: linear-gradient(135deg,rgba(255,154,60,.14),rgba(255,154,60,.04));  }
+.f-card-3 { background: linear-gradient(135deg,rgba(77,150,255,.14),rgba(77,150,255,.04));  }
+.f-emoji {
+  font-size: 4rem; display: block; margin-bottom: 1rem;
+  animation: floatB 3.5s ease-in-out infinite;
+}
+.f-name { font-size: 1.2rem; font-weight: 900; margin-bottom: .5rem; }
+.f-desc { font-size: .82rem; color: rgba(255,255,255,.48); line-height: 1.8; }
+
+/* ─── DREAM ───────────────────────────────── */
+.dream {
+  padding: 7rem 2rem 8rem;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.dream::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(105,240,174,.06) 0%, transparent 68%);
+  pointer-events: none;
+}
+.dream-orb {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0f7fa, #00b4d8, #0077b6);
+  box-shadow: 0 0 60px rgba(0,180,216,.42), inset -22px -22px 40px rgba(0,0,0,.3);
+  margin: 0 auto 2.8rem;
+  position: relative;
+  animation: floatB 5.5s ease-in-out infinite, pulse 3s ease-in-out infinite;
+}
+.dream-orb::after {
+  content: '🔭';
+  position: absolute;
+  bottom: -22px; right: -14px;
+  font-size: 2.4rem;
+  animation: float 3.2s ease-in-out infinite;
+}
+.dream-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2.5rem, 6.5vw, 5.2rem);
+  background: linear-gradient(135deg, #69f0ae, #4d96ff, #b388ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.6rem;
+  line-height: 1.1;
+}
+.dream-body {
+  font-size: clamp(.95rem, 2.2vw, 1.15rem);
+  color: rgba(255,255,255,.62);
+  max-width: 580px;
+  margin: 0 auto 2.8rem;
+  line-height: 2.3;
+}
+.dream-badge {
+  display: inline-flex; align-items: center; gap: .8rem;
+  background: linear-gradient(135deg,rgba(105,240,174,.14),rgba(77,150,255,.14));
+  border: 2px solid rgba(105,240,174,.3);
+  border-radius: 50px;
+  padding: 1rem 2.5rem;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--green);
+}
+
+/* ─── FOOTER ──────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: rgba(255,255,255,.22);
+  font-size: .84rem;
+  border-top: 1px solid rgba(255,255,255,.05);
+}
+
+/* ─── SCROLL REVEAL ───────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.reveal.in { opacity:1; transform:translateY(0); }
+.rd1 { transition-delay:.1s; }
+.rd2 { transition-delay:.2s; }
+.rd3 { transition-delay:.3s; }
+.rd4 { transition-delay:.4s; }
+.rd5 { transition-delay:.5s; }
+.rd6 { transition-delay:.6s; }
+
+/* ─── RESPONSIVE ──────────────────────────── */
+@media (max-width:640px) {
+  .hp-saturn { width:80px; height:80px; top:8%; right:4%; }
+  .hp-earth  { width:62px; height:62px; }
+  .hp-purple { width:40px; height:40px; }
+  .hp-mars   { display:none; }
+  .section   { padding: 4rem 1.2rem; }
+  .travel-box { padding: 2.5rem 1.5rem; }
+  .t-stats   { gap: 2.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ░░ CUSTOM CURSOR ░░ -->
+<div id="cursor">
+  <svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="14,2 17.5,9.5 26,10.8 20,16.6 21.4,25.1 14,21.2 6.6,25.1 8,16.6 2,10.8 10.5,9.5"
+      fill="#ffd93d" stroke="#ff8f00" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+</div>
+
+<!-- ░░ STARFIELD ░░ -->
+<canvas id="stars"></canvas>
+
+<!-- ░░ GRAIN ░░ -->
+<div class="grain"></div>
+
+<div class="page">
+
+  <!-- ══════════════════════════════════════
+       HERO
+  ══════════════════════════════════════ -->
+  <section class="hero">
+    <!-- floating planets -->
+    <div class="hp hp-saturn"></div>
+    <div class="hp hp-earth"></div>
+    <div class="hp hp-purple"></div>
+    <div class="hp hp-mars"></div>
+
+    <!-- astronaut character (inline SVG) -->
+    <div class="astro-wrap">
+      <svg viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="vg" cx="40%" cy="38%" r="62%">
+            <stop offset="0%" stop-color="#3949ab"/>
+            <stop offset="100%" stop-color="#0a0a2e"/>
+          </radialGradient>
+          <radialGradient id="bg" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#eceff1"/>
+            <stop offset="100%" stop-color="#b0bec5"/>
+          </radialGradient>
+        </defs>
+
+        <!-- legs -->
+        <ellipse cx="82"  cy="192" rx="16" ry="17" fill="#90a4ae" stroke="#78909c" stroke-width="1.5"/>
+        <ellipse cx="118" cy="192" rx="16" ry="17" fill="#90a4ae" stroke="#78909c" stroke-width="1.5"/>
+        <!-- boots -->
+        <ellipse cx="81"  cy="203" rx="18" ry="9" fill="#607d8b"/>
+        <ellipse cx="119" cy="203" rx="18" ry="9" fill="#607d8b"/>
+
+        <!-- body -->
+        <ellipse cx="100" cy="145" rx="46" ry="52" fill="url(#bg)" stroke="#90a4ae" stroke-width="2"/>
+        <!-- suit chest panel -->
+        <rect x="78" y="128" width="44" height="38" rx="12" fill="#b0bec5" stroke="#90a4ae" stroke-width="1.2"/>
+        <!-- chest button glow -->
+        <circle cx="100" cy="136" r="9" fill="#4d96ff" opacity=".85"/>
+        <circle cx="100" cy="136" r="5" fill="#82b1ff"/>
+        <!-- stars on suit -->
+        <text x="80" y="162" font-size="11" fill="#ffd93d">★</text>
+        <text x="111" y="162" font-size="9"  fill="#ff6b6b">★</text>
+
+        <!-- arms -->
+        <ellipse cx="56"  cy="150" rx="15" ry="30" fill="#cfd8dc" stroke="#b0bec5" stroke-width="1.8" transform="rotate(-22,56,150)"/>
+        <ellipse cx="144" cy="150" rx="15" ry="30" fill="#cfd8dc" stroke="#b0bec5" stroke-width="1.8" transform="rotate(22,144,150)"/>
+        <!-- gloves -->
+        <ellipse cx="47"  cy="170" rx="13" ry="11" fill="#eceff1" stroke="#9e9e9e" stroke-width="1.4" transform="rotate(-22,47,170)"/>
+        <ellipse cx="153" cy="170" rx="13" ry="11" fill="#eceff1" stroke="#9e9e9e" stroke-width="1.4" transform="rotate(22,153,170)"/>
+
+        <!-- helmet sphere -->
+        <circle cx="100" cy="88" r="55" fill="#eceff1" stroke="#b0bec5" stroke-width="2.8"/>
+        <!-- helmet rim detail -->
+        <circle cx="100" cy="88" r="55" fill="none" stroke="#cfd8dc" stroke-width="5" stroke-dasharray="6 4" opacity=".5"/>
+        <!-- visor -->
+        <ellipse cx="100" cy="87" rx="37" ry="34" fill="url(#vg)"/>
+        <!-- visor shine -->
+        <ellipse cx="86" cy="76" rx="9" ry="14" fill="rgba(255,255,255,.13)" transform="rotate(-22,86,76)"/>
+        <!-- face: eyes -->
+        <circle cx="88"  cy="87" r="5.5" fill="white"/>
+        <circle cx="113" cy="87" r="5.5" fill="white"/>
+        <circle cx="89.5" cy="88" r="3"  fill="#1a1a2e"/>
+        <circle cx="114.5" cy="88" r="3" fill="#1a1a2e"/>
+        <!-- eye shine -->
+        <circle cx="91"  cy="86.5" r="1.2" fill="white"/>
+        <circle cx="116" cy="86.5" r="1.2" fill="white"/>
+        <!-- smile -->
+        <path d="M 90 99 Q 101 109 112 99" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <!-- rosy cheeks -->
+        <circle cx="81"  cy="97" r="7" fill="#ff8a80" opacity=".45"/>
+        <circle cx="119" cy="97" r="7" fill="#ff8a80" opacity=".45"/>
+        <!-- side vents -->
+        <rect x="40" y="73" width="13" height="22" rx="6.5" fill="#90a4ae" stroke="#78909c" stroke-width="1.5"/>
+        <rect x="147" y="73" width="13" height="22" rx="6.5" fill="#90a4ae" stroke="#78909c" stroke-width="1.5"/>
+
+        <!-- floating stars near suit -->
+        <text x="160" y="68"  font-size="18" fill="#ffd93d" opacity=".9">✦</text>
+        <text x="30"  y="108" font-size="13" fill="#b388ff" opacity=".8">✦</text>
+        <text x="168" y="120" font-size="10" fill="#4ecdc4" opacity=".7">●</text>
+      </svg>
+    </div>
+
+    <h1 class="hero-name">Garfield</h1>
+    <p class="hero-sub">✨ 9岁的宇宙探险家 ✨</p>
+    <p class="hero-tag">好奇的眼睛看宇宙<br>勇敢的心走天下</p>
+
+    <div class="hero-scroll">
+      <span>向下探索</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <polyline points="6,9 12,15 18,9"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       INTERESTS
+  ══════════════════════════════════════ -->
+  <div class="section">
+    <h2 class="sec-title reveal">🌟 Garfield喜欢什么？</h2>
+    <div class="i-grid">
+      <div class="i-card reveal rd1">
+        <span class="i-icon">🪐</span>
+        <div class="i-name">宇宙与星球</div>
+        <div class="i-desc">探索神秘的星空<br>和遥远的星球</div>
+      </div>
+      <div class="i-card reveal rd2">
+        <span class="i-icon" style="display:flex;justify-content:center;align-items:center">
+          <!-- Doraemon -->
+          <svg viewBox="0 0 100 112" width="54" height="60" xmlns="http://www.w3.org/2000/svg">
+            <!-- Body -->
+            <ellipse cx="50" cy="93" rx="33" ry="21" fill="#00a8e0"/>
+            <!-- White belly -->
+            <ellipse cx="50" cy="95" rx="22" ry="15" fill="white"/>
+            <!-- Pocket line -->
+            <path d="M 34 93 Q 50 100 66 93" fill="none" stroke="#bbb" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Left arm -->
+            <ellipse cx="16" cy="85" rx="10" ry="8" fill="#00a8e0" transform="rotate(-20,16,85)"/>
+            <!-- Right arm -->
+            <ellipse cx="84" cy="85" rx="10" ry="8" fill="#00a8e0" transform="rotate(20,84,85)"/>
+            <!-- Red collar/scarf -->
+            <rect x="22" y="66" width="56" height="8" rx="4" fill="#e60012"/>
+            <!-- Bell -->
+            <circle cx="50" cy="70" r="6.5" fill="#f5a623"/>
+            <circle cx="50" cy="71.5" r="2.8" fill="#c8821a"/>
+            <line x1="50" y1="63.5" x2="50" y2="66" stroke="#c8821a" stroke-width="1.5"/>
+            <!-- Head (blue circle, NO ears) -->
+            <circle cx="50" cy="40" r="37" fill="#00a8e0"/>
+            <!-- White face patch -->
+            <ellipse cx="50" cy="51" rx="27" ry="23" fill="white"/>
+            <!-- Left eye outer -->
+            <circle cx="37" cy="29" r="11" fill="white"/>
+            <!-- Left pupil -->
+            <circle cx="38.5" cy="30.5" r="6.5" fill="#1a1a1a"/>
+            <circle cx="40.5" cy="28.5" r="2.8" fill="white"/>
+            <!-- Right eye outer -->
+            <circle cx="63" cy="29" r="11" fill="white"/>
+            <!-- Right pupil -->
+            <circle cx="64.5" cy="30.5" r="6.5" fill="#1a1a1a"/>
+            <circle cx="66.5" cy="28.5" r="2.8" fill="white"/>
+            <!-- Red nose -->
+            <circle cx="50" cy="46" r="6.5" fill="#e60012"/>
+            <!-- Vertical mouth line -->
+            <line x1="50" y1="52.5" x2="50" y2="60" stroke="#555" stroke-width="2.2"/>
+            <!-- Big smile -->
+            <path d="M 33 60 Q 50 74 67 60" fill="none" stroke="#555" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Whiskers left -->
+            <line x1="5"  y1="50" x2="33" y2="54" stroke="#999" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="5"  y1="57" x2="33" y2="57" stroke="#999" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="5"  y1="64" x2="33" y2="60" stroke="#999" stroke-width="1.4" stroke-linecap="round"/>
+            <!-- Whiskers right -->
+            <line x1="95" y1="50" x2="67" y2="54" stroke="#999" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="95" y1="57" x2="67" y2="57" stroke="#999" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="95" y1="64" x2="67" y2="60" stroke="#999" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="i-name">哆啦A梦</div>
+        <div class="i-desc">最爱任意门<br>和神奇的道具</div>
+      </div>
+      <div class="i-card reveal rd3">
+        <span class="i-icon" style="display:flex;justify-content:center;align-items:center">
+          <!-- Oshiri Tantei (Butt Detective) -->
+          <svg viewBox="0 0 100 118" width="54" height="64" xmlns="http://www.w3.org/2000/svg">
+            <!-- Detective coat body -->
+            <rect x="18" y="84" width="64" height="34" rx="8" fill="#8d6e63"/>
+            <!-- Coat lapels -->
+            <polygon points="50,84 36,106 50,96 64,106" fill="#a1887f"/>
+            <!-- Tie -->
+            <rect x="46" y="96" width="8" height="20" rx="2" fill="#6d4c41"/>
+            <!-- Buttons -->
+            <circle cx="50" cy="102" r="2.5" fill="#5d4037"/>
+            <circle cx="50" cy="110" r="2.5" fill="#5d4037"/>
+            <!-- Magnifying glass handle -->
+            <line x1="82" y1="100" x2="93" y2="113" stroke="#5d4037" stroke-width="4" stroke-linecap="round"/>
+            <!-- Magnifying glass ring -->
+            <circle cx="76" cy="94" r="12" fill="none" stroke="#5d4037" stroke-width="3.5"/>
+            <!-- Glass lens -->
+            <circle cx="76" cy="94" r="8.5" fill="rgba(180,220,255,0.45)"/>
+            <!-- Highlight on lens -->
+            <path d="M 71 89 Q 74 87 77 89" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round"/>
+
+            <!-- Butt-shaped head: two overlapping cheeks -->
+            <!-- Left cheek -->
+            <circle cx="36" cy="55" r="25" fill="#fcb8ae"/>
+            <!-- Right cheek -->
+            <circle cx="64" cy="55" r="25" fill="#fcb8ae"/>
+            <!-- Center fill to merge the two cheeks -->
+            <rect x="35" y="30" width="30" height="32" fill="#fcb8ae"/>
+            <!-- Butt crack line (the defining feature!) -->
+            <path d="M 50 28 Q 45.5 46 50 64" fill="none" stroke="#f0958a" stroke-width="3" stroke-linecap="round"/>
+            <!-- Silhouette smooth top outline suggestion -->
+            <ellipse cx="36" cy="43" rx="10" ry="7" fill="#fcb8ae"/>
+            <ellipse cx="64" cy="43" rx="10" ry="7" fill="#fcb8ae"/>
+
+            <!-- Eyes -->
+            <circle cx="34" cy="56" r="7" fill="white"/>
+            <circle cx="66" cy="56" r="7" fill="white"/>
+            <circle cx="34.5" cy="56.5" r="4" fill="#2a2a2a"/>
+            <circle cx="66.5" cy="56.5" r="4" fill="#2a2a2a"/>
+            <!-- Eye shine -->
+            <circle cx="36" cy="55" r="1.6" fill="white"/>
+            <circle cx="68" cy="55" r="1.6" fill="white"/>
+            <!-- Rosy cheeks blush -->
+            <circle cx="24" cy="64" r="6" fill="#f08070" opacity=".38"/>
+            <circle cx="76" cy="64" r="6" fill="#f08070" opacity=".38"/>
+            <!-- Nose -->
+            <ellipse cx="50" cy="63" rx="4.5" ry="3.2" fill="#e07060"/>
+            <!-- Smile -->
+            <path d="M 41 70 Q 50 79 59 70" fill="none" stroke="#c05040" stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- Deerstalker detective hat -->
+            <!-- Main hat dome -->
+            <rect x="26" y="14" width="48" height="22" rx="7" fill="#795548"/>
+            <ellipse cx="50" cy="14" rx="22" ry="7" fill="#6d4c41"/>
+            <!-- Hat crown top -->
+            <ellipse cx="50" cy="8" rx="16" ry="5" fill="#5d4037"/>
+            <!-- Hat brim band -->
+            <rect x="20" y="34" width="60" height="6" rx="3" fill="#4e342e"/>
+            <!-- Front visor flap -->
+            <path d="M 22 37 Q 8 45 13 55 Q 19 59 30 52 L 24 37 Z" fill="#6d4c41"/>
+            <!-- Back visor flap -->
+            <path d="M 78 37 Q 92 45 87 55 Q 81 59 70 52 L 76 37 Z" fill="#6d4c41"/>
+            <!-- Hat pattern lines -->
+            <line x1="26" y1="20" x2="74" y2="20" stroke="#6d4c41" stroke-width="1.2" opacity=".6"/>
+            <line x1="26" y1="26" x2="74" y2="26" stroke="#6d4c41" stroke-width="1.2" opacity=".6"/>
+            <!-- Hat band detail -->
+            <rect x="26" y="33" width="48" height="4" rx="2" fill="#3e2723"/>
+          </svg>
+        </span>
+        <div class="i-name">屁屁侦探</div>
+        <div class="i-desc">一起破解谜题<br>找出真相</div>
+      </div>
+      <div class="i-card reveal rd4">
+        <span class="i-icon">🗺️</span>
+        <div class="i-name">寻宝记</div>
+        <div class="i-desc">探险寻宝<br>发现神秘宝藏</div>
+      </div>
+      <div class="i-card reveal rd5">
+        <span class="i-icon">🏨</span>
+        <div class="i-name">住顶层酒店</div>
+        <div class="i-desc">俯瞰整座城市<br>像站在云端</div>
+      </div>
+      <div class="i-card reveal rd6">
+        <span class="i-icon">✈️</span>
+        <div class="i-name">环球旅行</div>
+        <div class="i-desc">去不同城市探险<br>发现世界精彩</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       TRAVEL
+  ══════════════════════════════════════ -->
+  <div class="section" style="padding-top:0">
+    <div class="travel-box reveal">
+      <h2 class="sec-title" style="margin-bottom:2.5rem">🌍 我走过的7个国家</h2>
+      <div class="countries">
+        <div class="c-tag" style="--d:5s;  --dly:0s">   <span class="c-flag">🇸🇬</span>新加坡</div>
+        <div class="c-tag" style="--d:6s;  --dly:.3s">  <span class="c-flag">🇮🇩</span>印度尼西亚</div>
+        <div class="c-tag" style="--d:4.5s;--dly:.6s">  <span class="c-flag">🇲🇾</span>马来西亚</div>
+        <div class="c-tag" style="--d:7s;  --dly:.9s">  <span class="c-flag">🇵🇭</span>菲律宾</div>
+        <div class="c-tag" style="--d:5.5s;--dly:1.2s"> <span class="c-flag">🇱🇰</span>斯里兰卡</div>
+        <div class="c-tag" style="--d:6.5s;--dly:1.5s"> <span class="c-flag">🇪🇸</span>西班牙</div>
+        <div class="c-tag" style="--d:4s;  --dly:1.8s"> <span class="c-flag">🇵🇹</span>葡萄牙</div>
+      </div>
+      <div class="t-stats">
+        <div class="t-stat">
+          <span class="num" style="color:var(--yellow)">7</span>
+          <span class="lbl">个国家</span>
+        </div>
+        <div class="t-stat">
+          <span class="num" style="color:var(--coral)">2</span>
+          <span class="lbl">个大洲</span>
+        </div>
+        <div class="t-stat">
+          <span class="num" style="color:var(--teal)">∞</span>
+          <span class="lbl">个故事</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       FOODS
+  ══════════════════════════════════════ -->
+  <div class="section">
+    <h2 class="sec-title reveal">🍴 Garfield最爱的美食</h2>
+    <div class="f-grid">
+      <div class="f-card f-card-1 reveal rd1">
+        <span class="f-emoji">🥩</span>
+        <div class="f-name" style="color:var(--coral)">烤牛排</div>
+        <div class="f-desc">香气四溢，外焦里嫩<br>咬一口满满都是幸福感！</div>
+      </div>
+      <div class="f-card f-card-2 reveal rd2">
+        <span class="f-emoji">🍲</span>
+        <div class="f-name" style="color:var(--orange)">潮汕牛肉火锅</div>
+        <div class="f-desc">新鲜嫩滑的牛肉片<br>在热腾腾的汤里涮几秒<br>鲜嫩无比！</div>
+      </div>
+      <div class="f-card f-card-3 reveal rd3">
+        <span class="f-emoji">🍦</span>
+        <div class="f-name" style="color:var(--blue)">各种美味冰淇淋</div>
+        <div class="f-desc">软软甜甜，每种口味<br>都想尝一遍！</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       DREAM
+  ══════════════════════════════════════ -->
+  <section class="dream">
+    <div class="dream-orb reveal"></div>
+    <h2 class="dream-title reveal">我的宇宙梦想</h2>
+    <p class="dream-body reveal">
+      浩瀚的宇宙里有无数颗星星，<br>
+      每一颗都在等待被发现。<br>
+      Garfield长大后，想成为一名<strong style="color:var(--green);font-weight:900">天文学家</strong>，<br>
+      探索宇宙的奥秘，找寻遥远星系的秘密，<br>
+      让人类的视野延伸到宇宙的每个角落！
+    </p>
+    <div class="dream-badge reveal">
+      <span>🔭</span>
+      <span>未来天文学家</span>
+      <span>🌟</span>
+    </div>
+  </section>
+
+  <!-- divider -->
+  <div style="display:flex;align-items:center;gap:1rem;max-width:500px;margin:0 auto;padding:0 2rem;opacity:.15">
+    <hr style="flex:1;border:none;border-top:1px solid white">
+    <span>✦</span>
+    <hr style="flex:1;border:none;border-top:1px solid white">
+  </div>
+
+  <footer>
+    <p>🚀 Garfield的宇宙小窝 · 2025 · 星辰大海等你探索 🌌</p>
+  </footer>
+
+</div><!-- /.page -->
+
+<script>
+/* ── Cursor ── */
+const cur = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top  = e.clientY + 'px';
+});
+
+/* ── Starfield Canvas ── */
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const STAR_COLORS = ['255,255,255', '255,217,61', '179,136,255', '77,150,255', '78,205,196'];
+const stars = Array.from({ length: 240 }, () => ({
+  x:     Math.random(),
+  y:     Math.random(),
+  r:     Math.random() * 1.7 + 0.25,
+  phase: Math.random() * Math.PI * 2,
+  speed: Math.random() * 0.006 + 0.003,
+  col:   STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)],
+}));
+
+let t = 0;
+function frame() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  t += 1;
+  for (const s of stars) {
+    const a = .18 + .82 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${s.col},${a.toFixed(3)})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ── Shooting Stars ── */
+const shoots = [];
+function spawnShoot() {
+  if (Math.random() > .35) {
+    setTimeout(spawnShoot, 2000 + Math.random() * 4000);
+    return;
+  }
+  const y = Math.random() * canvas.height * .6;
+  shoots.push({ x: -60, y, vx: 10 + Math.random() * 6, vy: 3 + Math.random() * 3, life: 1 });
+  setTimeout(spawnShoot, 3000 + Math.random() * 5000);
+}
+spawnShoot();
+
+function drawShoots() {
+  for (let i = shoots.length - 1; i >= 0; i--) {
+    const s = shoots[i];
+    s.x += s.vx; s.y += s.vy; s.life -= .018;
+    if (s.life <= 0 || s.x > canvas.width + 100) { shoots.splice(i, 1); continue; }
+    const g = ctx.createLinearGradient(s.x - 60, s.y - 18, s.x, s.y);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(1, `rgba(255,245,200,${s.life.toFixed(2)})`);
+    ctx.beginPath();
+    ctx.moveTo(s.x - 65, s.y - 20);
+    ctx.lineTo(s.x, s.y);
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+}
+
+/* override frame to include shoots */
+cancelAnimationFrame(frame);
+function tick() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  t += 1;
+  for (const s of stars) {
+    const a = .18 + .82 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+    ctx.beginPath();
+    ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${s.col},${a.toFixed(3)})`;
+    ctx.fill();
+  }
+  drawShoots();
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ── Scroll Reveal ── */
+const reveals = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.14 });
+reveals.forEach(el => obs.observe(el));
+
+/* ── Cursor grow on hover ── */
+document.querySelectorAll('a,button,.i-card,.f-card,.c-tag,.dream-badge').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.transform = 'translate(-50%,-50%) scale(1.5)'; });
+  el.addEventListener('mouseleave', () => { cur.style.transform = 'translate(-50%,-50%) scale(1)'; });
+});
+</script>
+</body>
+</html>
